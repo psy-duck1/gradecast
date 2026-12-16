@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: gradecast
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
