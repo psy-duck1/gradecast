@@ -19,13 +19,18 @@ class ProviderError(Exception):
 
 
 def fetch(service, url, params, ttl):
-    address = url + "?" + urlencode(params)
+    address = url + ("?" + urlencode(params) if params else "")
     key = hashlib.sha256(address.encode()).hexdigest()
     stored = cache.get(key)
     if stored is not None:
         return stored
     try:
-        request = Request(address, headers={"User-Agent": "GradecastRoutePlanner/1.0"})
+        request = Request(
+            address,
+            headers={
+                "User-Agent": "Gradecast/1.0 (https://github.com/psy-duck1/gradecast)"
+            },
+        )
         with urlopen(request, timeout=12, context=TLS) as response:
             data = json.load(response)
     except HTTPError as exc:

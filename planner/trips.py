@@ -5,7 +5,7 @@ from datetime import UTC, datetime, timedelta
 from itertools import accumulate
 from pathlib import Path
 
-from . import providers
+from . import nws, providers
 from .risk import ranking, risk, summarize
 
 MILE = 1609.344
@@ -134,9 +134,21 @@ def plan(params):
             tuple(round(v, 3) for v in p["coord"]) for r in routes for p in r["points"]
         )
     )
-    weather = (sample_weather if mode == "example" else providers.forecast)(
-        locations, departure, last
-    )
+    if mode == "example":
+        source = "Example"
+        weather = sample_weather(locations, departure, last)
+    else:
+        source = "Open-Meteo"
+        try:
+            weather = providers.forecast(locations, departure, last)
+        except providers.ProviderError:
+            # NWS provides an independent forecast within its US service area.
+            if not all(
+                -180 <= lon <= -64 and 17 <= lat <= 72 for lon, lat in locations
+            ):
+                raise
+            weather = nws.forecast(locations)
+            source = "National Weather Service"
     for route in routes:
         for point in route["points"]:
             series = weather[tuple(round(v, 3) for v in point["coord"])]
@@ -159,6 +171,7 @@ def plan(params):
         "destination": destination,
         "departure": departure.isoformat(),
         "mode": mode,
+        "source": source,
         "load": load,
         "spacing": spacing,
         "recommended": routes[0]["id"] if routes[0]["exposure"][4] == 0 else None,

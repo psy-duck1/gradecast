@@ -144,3 +144,30 @@ class TripTests(SimpleTestCase):
             "destination": "Fort Collins",
         }
         self.assertEqual(self.client.get("/api/trip", params).status_code, 503)
+
+
+class BackupForecastTests(SimpleTestCase):
+    def test_precipitation_totals_are_distributed_over_valid_hours(self):
+        from .nws import hourly
+
+        layer = {
+            "uom": "wmoUnit:mm",
+            "values": [{"validTime": "2026-12-16T18:00:00+00:00/PT6H", "value": 15.24}],
+        }
+        values = hourly(layer, "wmoUnit:mm", 25.4, True)
+        self.assertEqual(len(values), 6)
+        self.assertAlmostEqual(sum(values.values()), 0.6)
+        self.assertAlmostEqual(max(values.values()), 0.1)
+
+    def test_wind_is_converted_without_dividing_by_duration(self):
+        from .nws import hourly
+
+        layer = {
+            "uom": "wmoUnit:km_h-1",
+            "values": [
+                {"validTime": "2026-12-16T18:00:00+00:00/PT3H", "value": 40.2336}
+            ],
+        }
+        values = hourly(layer, "wmoUnit:km_h-1", 1.609344, False)
+        self.assertEqual(len(values), 3)
+        self.assertAlmostEqual(min(values.values()), 25)

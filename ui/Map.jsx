@@ -122,11 +122,13 @@ export function RouteMap({ trip, selected, onSelect, hour, heat }) {
               r.name,
               "Mile " + Math.round(p.mile) + " · " + levels[p.risk],
               "ETA " + time(p.eta),
-              p.weather[0] +
+              Number(p.weather[0].toFixed(1)) +
                 " mph wind · " +
-                p.weather[1] +
-                " in/hr rain · " +
-                p.weather[2] +
+                Number(p.weather[1].toFixed(3)) +
+                (trip.source === "National Weather Service"
+                  ? " in/hr liquid · "
+                  : " in/hr rain · ") +
+                Number(p.weather[2].toFixed(3)) +
                 " in/hr snow",
             ]),
           ),

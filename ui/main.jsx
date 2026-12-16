@@ -196,7 +196,9 @@ function App() {
               <p>
                 {trip?.mode === "example"
                   ? "Recorded Colorado roads with simulated hourly weather."
-                  : "Hourly weather from Open-Meteo. Road geometry from OSRM."}
+                  : trip?.source === "National Weather Service"
+                    ? "National Weather Service grid forecast. Liquid and snow totals are averaged over each forecast interval."
+                    : "Hourly weather from Open-Meteo. Road geometry from OSRM."}
               </p>
             </div>
           </aside>
@@ -378,7 +380,9 @@ function App() {
                           "Estimated arrival",
                           "Risk at arrival",
                           "Wind (mph)",
-                          "Rain (in/hr)",
+                          trip.source === "National Weather Service"
+                            ? "Liquid (in/hr)"
+                            : "Rain (in/hr)",
                           "Snow (in/hr)",
                         ].map((t) => (
                           <th key={t}>{t}</th>
@@ -394,7 +398,7 @@ function App() {
                             <Risk level={p.risk} />
                           </td>
                           {p.weather.map((v, j) => (
-                            <td key={j}>{v}</td>
+                            <td key={j}>{Number(v.toFixed(3))}</td>
                           ))}
                         </tr>
                       ))}
