@@ -2,6 +2,8 @@
 
 A weather-aware truck trip planner built with React, Django and Leaflet. Compare the forecast a truck will encounter at each checkpoint, inspect the miles exposed to adverse weather, and scrub through the next 48 hours along the corridor.
 
+[Open the hosted planner](https://gradecast-hgt2.onrender.com) · [Download the 5-minute walkthrough](https://raw.githubusercontent.com/psy-duck1/gradecast/main/docs/gradecast-walkthrough.mp4) · [Read the transcript](docs/walkthrough.md)
+
 ## Run locally
 
 Use Python 3.12 and Node 22.12 or newer. The frontend build and Django API share an origin. The application needs no database or API keys.
