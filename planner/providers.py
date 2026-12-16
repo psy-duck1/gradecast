@@ -1,4 +1,6 @@
+import hashlib
 import json
+import logging
 import math
 import ssl
 from datetime import UTC, datetime, timedelta
@@ -17,8 +19,6 @@ class ProviderError(Exception):
 
 
 def fetch(service, url, params, ttl):
-    import hashlib
-
     address = url + "?" + urlencode(params)
     key = hashlib.sha256(address.encode()).hexdigest()
     stored = cache.get(key)
@@ -28,7 +28,20 @@ def fetch(service, url, params, ttl):
         request = Request(address, headers={"User-Agent": "GradecastRoutePlanner/1.0"})
         with urlopen(request, timeout=12, context=TLS) as response:
             data = json.load(response)
-    except (HTTPError, URLError, TimeoutError, OSError, ValueError) as exc:
+    except HTTPError as exc:
+        logging.getLogger(__name__).warning(
+            "%s returned HTTP %s: %.240s",
+            service,
+            exc.code,
+            exc.read(512).decode("utf-8", errors="replace"),
+        )
+        raise ProviderError(
+            f"{service} declined the request (HTTP {exc.code}). Try again shortly."
+        ) from exc
+    except (URLError, TimeoutError, OSError, ValueError) as exc:
+        logging.getLogger(__name__).warning(
+            "%s request failed: %s", service, type(exc).__name__
+        )
         raise ProviderError(f"{service} is unavailable. Try again shortly.") from exc
     cache.set(key, data, ttl)
     return data
